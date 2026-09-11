@@ -12,6 +12,7 @@ from guardrails1 import check_query_safety
 from output_guardrails1 import check_output_safety
 
 from sentence_transformers import CrossEncoder
+from config import get_config_value
 
 import json
 import os
@@ -28,7 +29,7 @@ load_dotenv()
 # Groq client
 # --------------------------------------------------
 
-client = Groq()
+client = Groq(api_key=get_config_value("GROQ_API_KEY"))
 
 
 # --------------------------------------------------
@@ -115,8 +116,8 @@ reranker = CrossEncoder(
 # --------------------------------------------------
 
 vector_db = QdrantVectorStore.from_existing_collection(
-    url=os.getenv("QDRANT_URL"),
-    api_key=os.getenv("QDRANT_API_KEY"),
+    url=get_config_value("QDRANT_URL"),
+    api_key=get_config_value("QDRANT_API_KEY"),
     collection_name="Medical_Guidelines_Hybrid",
     embedding=embeddings_model,
     sparse_embedding=sparse_embeddings,

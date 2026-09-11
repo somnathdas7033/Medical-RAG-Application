@@ -2,12 +2,13 @@
 
 from dotenv import load_dotenv
 from groq import Groq
+from config import get_config_value
 
 # Load environment variables
 load_dotenv()
 
 # Initialize Groq client
-client = Groq()
+client = Groq(api_key=get_config_value("GROQ_API_KEY"))
 
 
 # --------------------------------------------------
