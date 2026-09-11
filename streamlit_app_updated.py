@@ -5,24 +5,54 @@ from rag_backend_updated import run_rag_pipeline
 
 st.set_page_config(
     page_title="Medical Guideline Assistant",
-    page_icon="🩺"
+    page_icon="🩺",
+    layout="wide",
+    initial_sidebar_state="expanded",
 )
 
-
-st.title("Medical Guideline Assistant")
-
-st.write(
-    "Ask general medical questions based on "
-    "the official medical guidelines."
+st.markdown(
+    """
+    <style>
+    .stApp { background: #f4f7f6; }
+    .block-container { max-width: 1180px; padding-top: 2.5rem; }
+    [data-testid="stSidebar"] { background: #123c3a; }
+    [data-testid="stSidebar"] * { color: #eef7f2; }
+    .eyebrow { color: #2f8177; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .hero h1 { color: #123c3a; font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1.02; margin: .35rem 0 .8rem; }
+    .hero p { color: #526a67; font-size: 1.08rem; max-width: 670px; }
+    .answer-panel { background: #ffffff; border-left: 5px solid #e2a84b; border-radius: 8px; padding: 1.2rem 1.4rem; box-shadow: 0 8px 24px rgba(18,60,58,.08); }
+    .answer-label { color: #b27a24; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    div[data-testid="stForm"] { background: #ffffff; border: 1px solid #dce8e4; border-radius: 8px; padding: 1rem; box-shadow: 0 8px 24px rgba(18,60,58,.06); }
+    .disclaimer { color: #687b78; font-size: .82rem; border-top: 1px solid #dce8e4; padding-top: .8rem; }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
+with st.sidebar:
+    st.markdown("## 🩺 Medical RAG")
+    st.caption("Guideline-grounded information assistant")
+    st.divider()
+    st.markdown("### What you can ask")
+    st.markdown("- Symptoms and warning signs\n- General disease information\n- Prevention and care guidance")
+    st.info("This tool provides general information from medical guidelines. It does not diagnose or replace a clinician.")
 
-user_query = st.text_input(
-    "Enter your question:"
+st.markdown(
+    "<div class='hero'><div class='eyebrow'>Evidence-led answers</div>"
+    "<h1>Medical Guideline Assistant</h1>"
+    "<p>Ask a general medical question and explore an answer grounded in official guideline documents.</p></div>",
+    unsafe_allow_html=True,
 )
 
+with st.form("question_form"):
+    user_query = st.text_input(
+        "Your question",
+        placeholder="e.g. What are the warning signs of severe dengue?",
+        label_visibility="visible",
+    )
+    submitted = st.form_submit_button("Ask the guidelines  →", use_container_width=True)
 
-if st.button("Ask"):
+if submitted:
 
     if not user_query.strip():
 
@@ -43,24 +73,24 @@ if st.button("Ask"):
                 )
 
 
-                # ==================================================
-                # Main Answer
-                # ==================================================
+                st.markdown("<div class='answer-panel'>", unsafe_allow_html=True)
+                st.markdown("<div class='answer-label'>Guideline answer</div>", unsafe_allow_html=True)
+                st.markdown(result["answer"])
+                st.markdown("</div>", unsafe_allow_html=True)
 
-                st.subheader("Answer")
-
-                st.write(
-                    result["answer"]
-                )
-
-
-                # ==================================================
-                # Query Classification
-                # ==================================================
+                metric_col1, metric_col2, metric_col3 = st.columns(3)
+                with metric_col1:
+                    st.metric("Query type", result.get("classification", "N/A"))
+                with metric_col2:
+                    stats = result.get("retrieval_stats", {})
+                    st.metric("Relevant chunks", stats.get("relevant_chunks", 0))
+                with metric_col3:
+                    st.metric("Sources", len(result.get("sources", [])))
 
                 st.caption(
-                    f"Query classification: "
-                    f"{result['classification']}"
+                    "Classification: "
+                    f"{result.get('classification', 'N/A')}  ·  "
+                    f"Retrieval: {result.get('status', 'N/A')}"
                 )
 
 
@@ -76,9 +106,7 @@ if st.button("Ask"):
                     ]
                 ):
 
-                    with st.expander(
-                        "🔍 RAG Pipeline Details"
-                    ):
+                    with st.expander("🔍 Explore retrieval and safety details"):
 
                         # ==========================================
                         # 1. Input Guardrail
