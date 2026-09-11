@@ -50,7 +50,7 @@ with st.form("question_form"):
         placeholder="e.g. What are the warning signs of severe dengue?",
         label_visibility="visible",
     )
-    submitted = st.form_submit_button("Ask the guidelines  →", use_container_width=True)
+    submitted = st.form_submit_button("Ask", use_container_width=True)
 
 if submitted:
 
@@ -78,17 +78,8 @@ if submitted:
                 st.markdown(result["answer"])
                 st.markdown("</div>", unsafe_allow_html=True)
 
-                metric_col1, metric_col2, metric_col3 = st.columns(3)
-                with metric_col1:
-                    st.metric("Query type", result.get("classification", "N/A"))
-                with metric_col2:
-                    stats = result.get("retrieval_stats", {})
-                    st.metric("Relevant chunks", stats.get("relevant_chunks", 0))
-                with metric_col3:
-                    st.metric("Sources", len(result.get("sources", [])))
-
                 st.caption(
-                    "Classification: "
+                    "Query type: "
                     f"{result.get('classification', 'N/A')}  ·  "
                     f"Retrieval: {result.get('status', 'N/A')}"
                 )
@@ -107,6 +98,22 @@ if submitted:
                 ):
 
                     with st.expander("🔍 Explore retrieval and safety details"):
+                        stats = result.get("retrieval_stats", {})
+                        summary_col1, summary_col2 = st.columns(2)
+
+                        with summary_col1:
+                            st.metric(
+                                "Total chunks",
+                                stats.get("retrieved_chunks", 0),
+                            )
+
+                        with summary_col2:
+                            st.metric(
+                                "Sources",
+                                len(result.get("sources", [])),
+                            )
+
+                        st.divider()
 
                         # ==========================================
                         # 1. Input Guardrail
