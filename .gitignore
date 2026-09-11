@@ -1,0 +1,45 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache and tooling
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local databases and generated vector-store data
+.qdrant/
+storage/
+*.sqlite
+*.sqlite3
+
+# Downloaded model and dataset caches
+.cache/
+models/
+
+# Build and packaging output
+build/
+dist/
+*.egg-info/
+
+# Logs and local output
+*.log
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.vscode/
+.idea/
