@@ -35,4 +35,4 @@ langchain-huggingface
 langchain-qdrant
 sentence-transformers
 torch
-torchvision
+
